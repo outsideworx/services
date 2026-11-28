@@ -89,7 +89,7 @@ hash_template() {
 
 set -a; source .env; set +a
 
-trap 'rm -f authelia.yaml authelia-users.yaml' EXIT
+trap 'rm -f authelia.yaml authelia-users.yaml utils.tar' EXIT
 for entry in GRAFANA:GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET \
              SERVICES:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_AUTHELIA_CLIENT_SECRET \
              WG_EASY:WG_OAUTH_OIDC_CLIENT_SECRET; do
