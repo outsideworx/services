@@ -79,8 +79,6 @@ hash_password() {
     docker run --rm authelia/authelia:4.37 authelia crypto hash generate "$1" --password "$2" | sed -n 's/^Digest: //p'
 }
 
-# Hashes the template plus the plaintext values: the rendered files carry
-# freshly salted digests, so their own checksum would change on every run.
 hash_template() {
     template="$1"
     shift
