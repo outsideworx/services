@@ -18,7 +18,7 @@ identity_providers:
           - groups
           - openid
           - profile
-        secret: "$pbkdf2-sha512$310000$NNaJy.5bp4jfw..YfyVUnA$9nnLuxwrkQIi6RzyS2LTy3TskY72u8cK4Yi15aZG18XkLHJDm44T4M5ebTjLBgYEtzqO97YNam6bE5SxYpP/PQ"
+        secret: '{{ secret "/run/secrets/authelia_oidc_grafana" }}'
       - authorization_policy: one_factor
         consent_mode: implicit
         id: services
@@ -29,7 +29,7 @@ identity_providers:
           - groups
           - openid
           - profile
-        secret: "$pbkdf2-sha512$310000$qD2v/qVqphER2Y2QYa1asQ$INKnVdFBsNSMC9FjyYgwMaFdy6EpRGeMmUmLikGF9EVCZBUwvGBa6T1NOzUX7jdAXEhj3ZzqCDwCd81X0FQ4ww"
+        secret: '{{ secret "/run/secrets/authelia_oidc_services" }}'
       - authorization_policy: one_factor
         consent_mode: implicit
         id: wg-easy
@@ -40,7 +40,7 @@ identity_providers:
           - email
           - openid
           - profile
-        secret: "$pbkdf2-sha512$310000$pBx.ze2V0bQr1RchA7stIA$eXjcfk/AG1XZF5bxAWa3JrcUez4frzt/gMbtZ4SqM5D9cvBNalnbLISjeTRO.uYQz91hn9PDOzw69mFGv/Dg/A"
+        secret: '{{ secret "/run/secrets/authelia_oidc_wg_easy" }}'
 notifier:
   filesystem:
     filename: /tmp/authelia-notifier.txt
