@@ -58,12 +58,6 @@ if [ "$1" == "--network" ]; then
     exit 0
 fi
 
-hash_password() {
-    docker run --rm authelia/authelia:4.37 authelia crypto hash generate "$1" --password "$2" | sed -n 's/^Digest: //p'
-}
-
-set -a; source .env; set +a
-
 if [ "$1" == "--secrets" ]; then
     if ! docker secret inspect wg_metrics_token > /dev/null 2>&1; then
         wg_metrics_token=$(openssl rand -base64 32)
@@ -73,26 +67,6 @@ if [ "$1" == "--secrets" ]; then
     if ! docker secret inspect rsa_private_key > /dev/null 2>&1; then
         openssl genrsa 4096 | docker secret create rsa_private_key -
     fi
-    for entry in grafana:GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET \
-                 services:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_AUTHELIA_CLIENT_SECRET \
-                 wg-easy:WG_OAUTH_OIDC_CLIENT_SECRET; do
-        client="${entry%%:*}"
-        variable="${entry#*:}"
-        if [ -z "${!variable}" ]; then
-            echo "Error: $variable is not set in .env"
-            exit 1
-        fi
-        secret_name="authelia-oidc-$client-$(printf '%s' "${!variable}" | sha256sum | cut -c1-8)"
-        if docker secret inspect "$secret_name" > /dev/null 2>&1; then
-            continue
-        fi
-        hash=$(hash_password pbkdf2 "${!variable}")
-        if [ -z "$hash" ]; then
-            echo "Error: could not hash $variable"
-            exit 1
-        fi
-        printf '%s' "$hash" | docker secret create "$secret_name" -
-    done
     exit 0
 fi
 
@@ -101,7 +75,21 @@ if [ -n "$1" ]; then
     exit 1
 fi
 
-trap 'rm -f authelia-users.yaml' EXIT
+hash_password() {
+    docker run --rm authelia/authelia:4.37 authelia crypto hash generate "$1" --password "$2" | sed -n 's/^Digest: //p'
+}
+
+# Hashes the template plus the plaintext values: the rendered files carry
+# freshly salted digests, so their own checksum would change on every run.
+hash_template() {
+    template="$1"
+    shift
+    { cat "$template"; for variable in "$@"; do printf '%s' "${!variable}"; done; } | sha256sum | cut -c1-8
+}
+
+set -a; source .env; set +a
+
+trap 'rm -f authelia.yaml authelia-users.yaml' EXIT
 for entry in GRAFANA:GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET \
              SERVICES:SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_AUTHELIA_CLIENT_SECRET \
              WG_EASY:WG_OAUTH_OIDC_CLIENT_SECRET; do
@@ -110,8 +98,15 @@ for entry in GRAFANA:GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET \
         echo "Error: $variable is not set in .env"
         exit 1
     fi
-    export "HASH_AUTHELIA_OIDC_${entry%%:*}=$(printf '%s' "${!variable}" | sha256sum | cut -c1-8)"
+    hash=$(hash_password pbkdf2 "${!variable}")
+    if [ -z "$hash" ]; then
+        echo "Error: could not hash $variable"
+        exit 1
+    fi
+    export "AUTHELIA_OIDC_${entry%%:*}_HASH=$hash"
 done
+envsubst '${AUTHELIA_OIDC_GRAFANA_HASH} ${AUTHELIA_OIDC_SERVICES_HASH} ${AUTHELIA_OIDC_WG_EASY_HASH}' \
+    < authelia.yaml.tpl > authelia.yaml
 for user in CIAFO GAIAPEEPS OUTSIDEWORX SOUPART; do
     variable="AUTHELIA_USER_${user}_PASSWORD"
     if [ -z "${!variable}" ]; then
@@ -128,8 +123,10 @@ done
 envsubst '${AUTHELIA_USER_CIAFO_HASH} ${AUTHELIA_USER_GAIAPEEPS_HASH} ${AUTHELIA_USER_OUTSIDEWORX_HASH} ${AUTHELIA_USER_SOUPART_HASH}' \
     < authelia-users.yaml.tpl > authelia-users.yaml
 
-export HASH_AUTHELIA=$(sha256sum authelia.yaml | cut -c1-8)
-export HASH_AUTHELIA_USERS=$(printf '%s' "$AUTHELIA_USER_CIAFO_PASSWORD$AUTHELIA_USER_GAIAPEEPS_PASSWORD$AUTHELIA_USER_OUTSIDEWORX_PASSWORD$AUTHELIA_USER_SOUPART_PASSWORD" | sha256sum | cut -c1-8)
+export HASH_AUTHELIA=$(hash_template authelia.yaml.tpl GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET \
+    SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_AUTHELIA_CLIENT_SECRET WG_OAUTH_OIDC_CLIENT_SECRET)
+export HASH_AUTHELIA_USERS=$(hash_template authelia-users.yaml.tpl AUTHELIA_USER_CIAFO_PASSWORD \
+    AUTHELIA_USER_GAIAPEEPS_PASSWORD AUTHELIA_USER_OUTSIDEWORX_PASSWORD AUTHELIA_USER_SOUPART_PASSWORD)
 export HASH_GRAFANA=$(sha256sum grafana.ini | cut -c1-8)
 export HASH_LOGO=$(sha256sum logo.png | cut -c1-8)
 export HASH_LOKI=$(sha256sum loki.yaml | cut -c1-8)

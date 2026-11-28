@@ -11,9 +11,6 @@ x-placement: &placement
     constraints:
       - node.role == manager
 configs:
-  authelia:
-    file: ./authelia.yaml
-    name: authelia-${HASH_AUTHELIA}
   grafana:
     file: ./grafana.ini
     name: grafana-${HASH_GRAFANA}
@@ -41,27 +38,19 @@ networks:
   outsideworx:
     external: true
 secrets:
-  authelia_oidc_grafana:
-    external: true
-    name: authelia-oidc-grafana-${HASH_AUTHELIA_OIDC_GRAFANA}
-  authelia_oidc_services:
-    external: true
-    name: authelia-oidc-services-${HASH_AUTHELIA_OIDC_SERVICES}
-  authelia_oidc_wg_easy:
-    external: true
-    name: authelia-oidc-wg-easy-${HASH_AUTHELIA_OIDC_WG_EASY}
+  authelia:
+    file: ./authelia.yaml
+    name: authelia-${HASH_AUTHELIA}
   authelia_users:
     file: ./authelia-users.yaml
     name: authelia-users-${HASH_AUTHELIA_USERS}
-  wg_metrics_token:
-    external: true
   rsa_private_key:
+    external: true
+  wg_metrics_token:
     external: true
 services:
   authelia:
     configs:
-      - source: authelia
-        target: /config/configuration.yml
       - source: logo
         target: /config/assets/logo.png
     deploy:
@@ -78,7 +67,6 @@ services:
       AUTHELIA_JWT_SECRET: $AUTHELIA_JWT_SECRET
       AUTHELIA_SESSION_SECRET: $AUTHELIA_SESSION_SECRET
       AUTHELIA_STORAGE_ENCRYPTION_KEY: $AUTHELIA_STORAGE_ENCRYPTION_KEY
-      X_AUTHELIA_CONFIG_FILTERS: template
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/api/health"]
@@ -88,12 +76,11 @@ services:
         aliases:
           - services-authelia
     secrets:
-      - authelia_oidc_grafana
-      - authelia_oidc_services
-      - authelia_oidc_wg_easy
-      - rsa_private_key
+      - source: authelia
+        target: /config/configuration.yml
       - source: authelia_users
         target: /config/users.yaml
+      - rsa_private_key
   grafana:
     <<: *networks
     configs:

@@ -18,7 +18,7 @@ identity_providers:
           - groups
           - openid
           - profile
-        secret: '{{ secret "/run/secrets/authelia_oidc_grafana" }}'
+        secret: "${AUTHELIA_OIDC_GRAFANA_HASH}"
       - authorization_policy: one_factor
         consent_mode: implicit
         id: services
@@ -29,7 +29,7 @@ identity_providers:
           - groups
           - openid
           - profile
-        secret: '{{ secret "/run/secrets/authelia_oidc_services" }}'
+        secret: "${AUTHELIA_OIDC_SERVICES_HASH}"
       - authorization_policy: one_factor
         consent_mode: implicit
         id: wg-easy
@@ -40,7 +40,7 @@ identity_providers:
           - email
           - openid
           - profile
-        secret: '{{ secret "/run/secrets/authelia_oidc_wg_easy" }}'
+        secret: "${AUTHELIA_OIDC_WG_EASY_HASH}"
 notifier:
   filesystem:
     filename: /tmp/authelia-notifier.txt
