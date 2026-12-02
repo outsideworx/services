@@ -63,15 +63,14 @@
         </div>
         <div class="card-body">
             <p class="mb-2">
-                Opening sends a <code>Bearer</code>-token knock to the <strong>operator</strong>
-                and arms the tunnel for <strong>60&nbsp;seconds</strong> &mdash; the window to
-                connect &mdash; after which it re-closes automatically. Open again to extend it.
+                Click the button to knock on the operator. The tunnel then stays open for
+                <strong>60&nbsp;seconds</strong> so you can connect, and closes by itself.
+                Click again if you need more time.
             </p>
             <p class="mb-3 text-secondary">
-                The token is read from the key-value table below under the key
-                <code>operator-knock-token</code>. Trust the operator's self-signed certificate
-                once (<a th:href="@{'/operator'}" target="_blank">visit it directly</a>) before
-                this button can reach it.
+                The token comes from the table below (key <code>operator-knock-token</code>).
+                If the button can't reach the operator, accept its self-signed certificate first by
+                <a th:href="@{'/operator'}" target="_blank">opening it directly</a>.
             </p>
             <button class="btn btn-success" type="button" onclick="knock()">
                 <i class="bi bi-door-open me-1"></i>
@@ -173,7 +172,7 @@
         const render = () => {
             const remaining = Math.ceil((deadline - Date.now()) / 1000);
             if (remaining > 0) {
-                countdown.textContent = `Open \u2014 closes in ${remaining}s`;
+                countdown.textContent = `Open, closes in ${remaining}s`;
                 return;
             }
             clearInterval(countdownTimer);
