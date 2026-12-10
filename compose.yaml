@@ -116,6 +116,29 @@ services:
     user: root
     volumes:
       - loki:/loki
+  mcp-grafana:
+    <<: *networks
+    command:
+      - --address=0.0.0.0:80
+      - --disable-write
+      - --metrics
+      - --metrics-address=:81
+      - -t=streamable-http
+    deploy:
+      <<: *placement
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.mcp-grafana.entrypoints=websecure
+        - traefik.http.routers.mcp-grafana.rule=Host(`grafana.outsideworx.net`) && Path(`/mcp`)
+        - traefik.http.routers.mcp-grafana.tls.certresolver=letsencrypt
+        - traefik.http.services.mcp-grafana.loadbalancer.server.port=80
+    environment:
+      GRAFANA_SERVICE_ACCOUNT_TOKEN: $GRAFANA_MCP_TOKEN
+      GRAFANA_URL: http://services_grafana
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/80; printf \"GET /healthz HTTP/1.0\\r\\n\\r\\n\" >&3; grep -q \"200 OK\" <&3'"]
+    image: grafana/mcp-grafana:0.11.2
   ntfy:
     <<: *networks
     command: serve

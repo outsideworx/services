@@ -40,6 +40,28 @@ services:
     user: root
     volumes:
       - ./loki-test.yaml:/etc/loki/local-config.yaml
+  mcp-grafana:
+    command:
+      - --address=0.0.0.0:80
+      - --disable-write
+      - --metrics
+      - --metrics-address=:81
+      - -t=streamable-http
+    container_name: mcp-grafana
+    environment:
+      GRAFANA_PASSWORD: admin
+      GRAFANA_URL: http://grafana
+      GRAFANA_USERNAME: admin
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/80; printf \"GET /healthz HTTP/1.0\\r\\n\\r\\n\" >&3; grep -q \"200 OK\" <&3'"]
+    image: grafana/mcp-grafana:0.11.2
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mcp-grafana.entrypoints=websecure
+      - traefik.http.routers.mcp-grafana.rule=Host(`grafana.localhost`) && Path(`/mcp`)
+      - traefik.http.routers.mcp-grafana.tls=true
+      - traefik.http.services.mcp-grafana.loadbalancer.server.port=80
   ntfy:
     command: serve
     container_name: ntfy
