@@ -129,7 +129,7 @@ services:
       labels:
         - traefik.enable=true
         - traefik.http.routers.mcp-grafana.entrypoints=websecure
-        - traefik.http.routers.mcp-grafana.rule=Host(`grafana.outsideworx.net`) && Path(`/mcp`)
+        - traefik.http.routers.mcp-grafana.rule=Host(`grafana.outsideworx.net`) && Path(`/mcp`) && Header(`X-Auth-Token`, `${GRAFANA_MCP_CLIENT_TOKEN}`)
         - traefik.http.routers.mcp-grafana.tls.certresolver=letsencrypt
         - traefik.http.services.mcp-grafana.loadbalancer.server.port=80
     environment:
