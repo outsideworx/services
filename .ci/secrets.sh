@@ -2,7 +2,6 @@
 # Secrets derived from inputs carry a hash of those inputs in the name, so changed
 # inputs mean a new name, which is created on the next --secrets run.
 secret_names() {
-    hash_authelia
     echo "authelia-${HASH_AUTHELIA}"
     echo "authelia-users-${HASH_AUTHELIA_USERS}"
     echo rsa_private_key
@@ -20,6 +19,7 @@ create_secrets() {
 
 check_secrets() {
     local name
+    hash_authelia
     for name in $(secret_names); do
         if ! secret_exists "$name"; then
             fail "$name is missing, run ./deploy.sh --secrets first"
