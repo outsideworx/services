@@ -37,6 +37,8 @@ if [ "$1" == "--network" ]; then
 fi
 
 if [ "$1" == "--secrets" ]; then
+    set -a; source .env; set +a
+    trap 'rm -f authelia.yaml authelia-users.yaml' EXIT
     create_secrets
     exit 0
 fi
@@ -47,7 +49,7 @@ fi
 
 set -a; source .env; set +a
 
-trap 'rm -f authelia.yaml authelia-users.yaml utils.tar' EXIT
-render_authelia
+trap 'rm -f utils.tar' EXIT
+check_authelia_secrets
 hash_configs
 deploy_stack

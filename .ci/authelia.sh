@@ -8,24 +8,58 @@ AUTHELIA_OIDC_CLIENTS=(
 # <USER> reads AUTHELIA_USER_<USER>_PASSWORD and fills ${AUTHELIA_USER_<USER>_HASH}
 AUTHELIA_USERS=(CIAFO GAIAPEEPS OUTSIDEWORX SOUPART)
 
-render_authelia() {
-    local client client_hashes="" client_secrets=() entry user user_hashes="" user_passwords=()
+create_authelia_secrets() {
+    hash_authelia
+    if ! docker secret inspect "authelia-${HASH_AUTHELIA}" > /dev/null 2>&1; then
+        render_clients
+        docker secret create "authelia-${HASH_AUTHELIA}" authelia.yaml > /dev/null
+    fi
+    if ! docker secret inspect "authelia-users-${HASH_AUTHELIA_USERS}" > /dev/null 2>&1; then
+        render_users
+        docker secret create "authelia-users-${HASH_AUTHELIA_USERS}" authelia-users.yaml > /dev/null
+    fi
+}
+
+check_authelia_secrets() {
+    hash_authelia
+    if ! docker secret inspect "authelia-${HASH_AUTHELIA}" > /dev/null 2>&1; then
+        fail "authelia-${HASH_AUTHELIA} is missing, run ./deploy.sh --secrets first"
+    fi
+    if ! docker secret inspect "authelia-users-${HASH_AUTHELIA_USERS}" > /dev/null 2>&1; then
+        fail "authelia-users-${HASH_AUTHELIA_USERS} is missing, run ./deploy.sh --secrets first"
+    fi
+}
+
+hash_authelia() {
+    local client_secrets=() entry user user_passwords=()
+    for entry in "${AUTHELIA_OIDC_CLIENTS[@]}"; do
+        client_secrets+=("${entry#*:}")
+    done
+    for user in "${AUTHELIA_USERS[@]}"; do
+        user_passwords+=("AUTHELIA_USER_${user}_PASSWORD")
+    done
+    HASH_AUTHELIA=$(hash_template authelia.yaml.tpl "${client_secrets[@]}")
+    HASH_AUTHELIA_USERS=$(hash_template authelia-users.yaml.tpl "${user_passwords[@]}")
+    export HASH_AUTHELIA HASH_AUTHELIA_USERS
+}
+
+render_clients() {
+    local client client_hashes="" entry
     for entry in "${AUTHELIA_OIDC_CLIENTS[@]}"; do
         client="${entry%%:*}"
         hash_into "${entry#*:}" pbkdf2 "AUTHELIA_OIDC_${client}_HASH"
         client_hashes+="\${AUTHELIA_OIDC_${client}_HASH} "
-        client_secrets+=("${entry#*:}")
     done
     envsubst "$client_hashes" < authelia.yaml.tpl > authelia.yaml
+}
+
+render_users() {
+    local user user_hashes=""
     for user in "${AUTHELIA_USERS[@]}"; do
         hash_into "AUTHELIA_USER_${user}_PASSWORD" argon2 "AUTHELIA_USER_${user}_HASH"
         user_hashes+="\${AUTHELIA_USER_${user}_HASH} "
-        user_passwords+=("AUTHELIA_USER_${user}_PASSWORD")
     done
     envsubst "$user_hashes" < authelia-users.yaml.tpl > authelia-users.yaml
-    HASH_AUTHELIA=$(hash_template authelia.yaml.tpl "${client_secrets[@]}")
-    HASH_AUTHELIA_USERS=$(hash_template authelia-users.yaml.tpl "${user_passwords[@]}")
-    export HASH_AUTHELIA HASH_AUTHELIA_USERS
 }
 
 hash_into() {

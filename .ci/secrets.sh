@@ -8,4 +8,5 @@ create_secrets() {
     if ! docker secret inspect rsa_private_key > /dev/null 2>&1; then
         openssl genrsa 4096 | docker secret create rsa_private_key -
     fi
+    create_authelia_secrets
 }

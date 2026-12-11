@@ -39,10 +39,10 @@ networks:
     external: true
 secrets:
   authelia:
-    file: ./authelia.yaml
+    external: true
     name: authelia-${HASH_AUTHELIA}
   authelia_users:
-    file: ./authelia-users.yaml
+    external: true
     name: authelia-users-${HASH_AUTHELIA_USERS}
   rsa_private_key:
     external: true
