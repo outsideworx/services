@@ -21,6 +21,18 @@ identity_providers:
         secret: "$pbkdf2-sha512$310000$NNaJy.5bp4jfw..YfyVUnA$9nnLuxwrkQIi6RzyS2LTy3TskY72u8cK4Yi15aZG18XkLHJDm44T4M5ebTjLBgYEtzqO97YNam6bE5SxYpP/PQ"
       - authorization_policy: one_factor
         consent_mode: implicit
+        id: immich
+        redirect_uris:
+          - https://immich.localhost/auth/login
+          - https://immich.localhost/user-settings
+          - app.immich:///oauth-callback
+        scopes:
+          - email
+          - openid
+          - profile
+        secret: "$pbkdf2-sha512$310000$wXRDJzZUQhAGXjDRQZXDdw$gWzAN0qMNmcwoMFLZWHZKkwo/UExzSo1rmk27nqt/xznGGu9AXGwoWVbyCYRsFzSNMd6.2lvi5NMAkECyX7BfA"
+      - authorization_policy: one_factor
+        consent_mode: implicit
         id: services
         redirect_uris:
           - http://localhost:8080/login/oauth2/code/authelia

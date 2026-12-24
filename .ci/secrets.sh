@@ -4,6 +4,7 @@
 secret_names() {
     echo "authelia-${HASH_AUTHELIA}"
     echo "authelia-users-${HASH_AUTHELIA_USERS}"
+    echo "immich-${HASH_IMMICH}"
     echo rsa_private_key
     echo wg_metrics_token
 }
@@ -11,8 +12,10 @@ secret_names() {
 create_secrets() {
     set -o pipefail
     hash_authelia
+    hash_immich
     ensure_secret "authelia-${HASH_AUTHELIA}" render_clients
     ensure_secret "authelia-users-${HASH_AUTHELIA_USERS}" render_users
+    ensure_secret "immich-${HASH_IMMICH}" render_immich
     ensure_secret rsa_private_key openssl genrsa 4096
     ensure_secret wg_metrics_token generate_wg_metrics_token
 }
@@ -20,6 +23,7 @@ create_secrets() {
 check_secrets() {
     local name
     hash_authelia
+    hash_immich
     for name in $(secret_names); do
         if ! secret_exists "$name"; then
             fail "$name is missing, run ./deploy.sh --secrets first"

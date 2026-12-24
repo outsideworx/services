@@ -21,6 +21,18 @@ identity_providers:
         secret: "${AUTHELIA_OIDC_GRAFANA_HASH}"
       - authorization_policy: one_factor
         consent_mode: implicit
+        id: immich
+        redirect_uris:
+          - https://immich.outsideworx.net/auth/login
+          - https://immich.outsideworx.net/user-settings
+          - app.immich:///oauth-callback
+        scopes:
+          - email
+          - openid
+          - profile
+        secret: "${AUTHELIA_OIDC_IMMICH_HASH}"
+      - authorization_policy: one_factor
+        consent_mode: implicit
         id: services
         redirect_uris:
           - https://services.outsideworx.net/login/oauth2/code/authelia

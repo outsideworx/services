@@ -44,6 +44,9 @@ secrets:
   authelia_users:
     external: true
     name: authelia-users-${HASH_AUTHELIA_USERS}
+  immich:
+    external: true
+    name: immich-${HASH_IMMICH}
   rsa_private_key:
     external: true
   wg_metrics_token:
@@ -105,6 +108,59 @@ services:
     user: root
     volumes:
       - grafana:/var/lib/grafana
+  immich:
+    deploy:
+      <<: *placement
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.immich.entrypoints=websecure
+        - traefik.http.routers.immich.rule=Host(`immich.outsideworx.net`)
+        - traefik.http.routers.immich.tls.certresolver=letsencrypt
+        - traefik.http.services.immich.loadbalancer.server.port=2283
+    environment:
+      DB_HOSTNAME: services_immich-postgres
+      DB_PASSWORD: $IMMICH_DB_PASSWORD
+      IMMICH_CONFIG_FILE: /etc/immich/config.json
+      IMMICH_MACHINE_LEARNING_ENABLED: "false"
+      IMMICH_TELEMETRY_INCLUDE: all
+      REDIS_HOSTNAME: services_immich-valkey
+    extra_hosts:
+      - "oauth.outsideworx.net:host-gateway"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "immich-healthcheck"]
+    image: ghcr.io/immich-app/immich-server:v2
+    networks:
+      edge:
+    secrets:
+      - source: immich
+        target: /etc/immich/config.json
+    volumes:
+      - immich-upload:/data
+  immich-postgres:
+    deploy:
+      <<: *placement
+    environment:
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: --data-checksums
+      POSTGRES_PASSWORD: $IMMICH_DB_PASSWORD
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    networks:
+      edge:
+    volumes:
+      - immich-postgres:/var/lib/postgresql/data
+  immich-valkey:
+    deploy:
+      <<: *placement
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "valkey-cli", "ping"]
+    image: valkey/valkey:8-bookworm
+    networks:
+      edge:
   loki:
     <<: *networks
     configs:
@@ -353,6 +409,8 @@ services:
 volumes:
   cache:
   grafana:
+  immich-postgres:
+  immich-upload:
   letsencrypt:
   loki:
   ntfy:

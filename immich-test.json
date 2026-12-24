@@ -1,0 +1,25 @@
+{
+  "backup": {
+    "database": {
+      "enabled": false
+    }
+  },
+  "newVersionCheck": {
+    "enabled": false
+  },
+  "oauth": {
+    "autoLaunch": true,
+    "clientId": "immich",
+    "clientSecret": "immich",
+    "defaultStorageQuota": 5,
+    "enabled": true,
+    "issuerUrl": "https://oauth.localhost",
+    "tokenEndpointAuthMethod": "client_secret_basic"
+  },
+  "passwordLogin": {
+    "enabled": false
+  },
+  "trash": {
+    "enabled": false
+  }
+}

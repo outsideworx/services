@@ -34,6 +34,44 @@ services:
       - traefik.http.services.grafana.loadbalancer.server.port=80
     volumes:
       - ./grafana-test.ini:/etc/grafana/grafana.ini
+  immich:
+    container_name: immich
+    environment:
+      DB_HOSTNAME: immich-postgres
+      IMMICH_CONFIG_FILE: /etc/immich/config.json
+      IMMICH_MACHINE_LEARNING_ENABLED: false
+      IMMICH_TELEMETRY_INCLUDE: all
+      NODE_TLS_REJECT_UNAUTHORIZED: 0
+      REDIS_HOSTNAME: immich-valkey
+    extra_hosts:
+      - "oauth.localhost:host-gateway"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "immich-healthcheck"]
+    image: ghcr.io/immich-app/immich-server:v2
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.immich.entrypoints=websecure
+      - traefik.http.routers.immich.rule=Host(`immich.localhost`)
+      - traefik.http.routers.immich.tls=true
+      - traefik.http.services.immich.loadbalancer.server.port=2283
+    volumes:
+      - ./immich-test.json:/etc/immich/config.json
+  immich-postgres:
+    container_name: immich-postgres
+    environment:
+      POSTGRES_DB: immich
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+  immich-valkey:
+    container_name: immich-valkey
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "valkey-cli", "ping"]
+    image: valkey/valkey:8-bookworm
   loki:
     container_name: loki
     image: grafana/loki:3.6.4
