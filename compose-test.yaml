@@ -40,6 +40,8 @@ services:
       DB_HOSTNAME: immich-postgres
       IMMICH_CONFIG_FILE: /etc/immich/config.json
       IMMICH_MACHINE_LEARNING_ENABLED: false
+      IMMICH_MICROSERVICES_METRICS_PORT: 81
+      IMMICH_TELEMETRY_EXCLUDE: api
       IMMICH_TELEMETRY_INCLUDE: all
       NODE_TLS_REJECT_UNAUTHORIZED: 0
       REDIS_HOSTNAME: immich-valkey

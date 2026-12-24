@@ -122,6 +122,8 @@ services:
       DB_PASSWORD: $IMMICH_DB_PASSWORD
       IMMICH_CONFIG_FILE: /etc/immich/config.json
       IMMICH_MACHINE_LEARNING_ENABLED: "false"
+      IMMICH_MICROSERVICES_METRICS_PORT: 81
+      IMMICH_TELEMETRY_EXCLUDE: api
       IMMICH_TELEMETRY_INCLUDE: all
       REDIS_HOSTNAME: services_immich-valkey
     extra_hosts:

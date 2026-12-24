@@ -4,12 +4,9 @@ scrape_configs:
   - job_name: authelia
     static_configs:
       - targets: [ "services_authelia:81" ]
-  - job_name: immich-api
+  - job_name: immich
     static_configs:
-      - targets: [ "services_immich:8081" ]
-  - job_name: immich-microservices
-    static_configs:
-      - targets: [ "services_immich:8082" ]
+      - targets: [ "services_immich:81" ]
   - job_name: loki
     static_configs:
       - targets: [ "services_loki" ]
