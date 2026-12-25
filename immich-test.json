@@ -4,6 +4,20 @@
       "enabled": false
     }
   },
+  "integrityChecks": {
+    "checksumFiles": {
+      "enabled": false
+    },
+    "missingFiles": {
+      "enabled": false
+    },
+    "untrackedFiles": {
+      "enabled": false
+    }
+  },
+  "map": {
+    "enabled": false
+  },
   "newVersionCheck": {
     "enabled": false
   },
@@ -17,6 +31,9 @@
     "tokenEndpointAuthMethod": "client_secret_basic"
   },
   "passwordLogin": {
+    "enabled": false
+  },
+  "reverseGeocoding": {
     "enabled": false
   },
   "trash": {
