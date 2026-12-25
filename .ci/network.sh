@@ -5,11 +5,6 @@ WG_EASY_MODULES=(ip_tables iptable_nat ip6_tables ip6table_nat)
 setup_network() {
     local network
     if [ -n "$1" ]; then
-        # Required open ports:
-        # 2377/tcp      - communication with and between manager nodes
-        # 7946          - overlay network node discovery
-        # 4789/udp      - overlay network traffic (configurable)
-        # 51820/udp     - WireGuard tunnel (host mode, public)
         docker swarm init --advertise-addr "$1"
     else
         echo "Warning: no IP address provided, skipping swarm init"

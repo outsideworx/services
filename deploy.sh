@@ -19,8 +19,6 @@ if [ "$1" == "--host" ]; then
     if [ -z "$2" ]; then
         fail "--host requires a target (e.g. user@server)"
     fi
-    # Only --network is self-contained: --secrets must run on the Swarm manager
-    # it targets, and the deployment needs the repo's config files and .env.
     if [ "$3" != "--network" ]; then
         fail "--host only supports --network (e.g. --host user@server --network <IP>)"
     fi

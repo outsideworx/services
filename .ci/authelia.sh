@@ -1,4 +1,3 @@
-# <CLIENT>:<variable holding the plaintext OIDC client secret>
 AUTHELIA_OIDC_CLIENTS=(
     GRAFANA:GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
     IMMICH:IMMICH_OAUTH_CLIENT_SECRET
@@ -6,7 +5,6 @@ AUTHELIA_OIDC_CLIENTS=(
     WG_EASY:WG_OAUTH_OIDC_CLIENT_SECRET
 )
 
-# <USER> reads AUTHELIA_USER_<USER>_PASSWORD and fills ${AUTHELIA_USER_<USER>_HASH}
 AUTHELIA_USERS=(CIAFO GAIAPEEPS OUTSIDEWORX SOUPART)
 
 hash_authelia() {
@@ -46,7 +44,7 @@ hash_into() {
     if [ -z "${!variable}" ]; then
         fail "$variable is not set in .env"
     fi
-    digest=$(docker run --rm authelia/authelia:4.37 authelia crypto hash generate "$2" --password "${!variable}" \
+    digest=$(docker run --rm authelia/authelia:4.37.5 authelia crypto hash generate "$2" --password "${!variable}" \
         | sed -n 's/^Digest: //p')
     if [ -z "$digest" ]; then
         fail "could not hash $variable"

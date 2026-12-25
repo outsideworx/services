@@ -1,4 +1,3 @@
-# <NAME>:<file> exports HASH_<NAME>, used as the Swarm config name suffix in compose.yaml
 CONFIGS=(
     GRAFANA:grafana.ini
     LOGO:logo.png
@@ -9,9 +8,10 @@ CONFIGS=(
 )
 
 hash_configs() {
-    local entry
+    local entry hash
     for entry in "${CONFIGS[@]}"; do
-        export "HASH_${entry%%:*}=$(hash_file "${entry#*:}")"
+        hash=$(hash_file "${entry#*:}")
+        export "HASH_${entry%%:*}=$hash"
     done
     tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner \
         -cf utils.tar -C utils .

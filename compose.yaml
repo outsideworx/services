@@ -73,7 +73,7 @@ services:
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/api/health"]
-    image: authelia/authelia:4.37
+    image: authelia/authelia:4.37.5
     networks:
       outsideworx:
         aliases:
@@ -131,7 +131,7 @@ services:
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "immich-healthcheck"]
-    image: ghcr.io/immich-app/immich-server:v4
+    image: ghcr.io/immich-app/immich-server:v4.0.1
     networks:
       edge:
     secrets:
@@ -161,7 +161,7 @@ services:
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "valkey-cli", "ping"]
-    image: valkey/valkey:9
+    image: valkey/valkey:9.2.2
     networks:
       edge:
   loki:
@@ -386,17 +386,17 @@ services:
     environment:
       DISABLE_VERSION_CHECK: "true"
       INIT_ENABLED: "true"
-      OAUTH_AUTO_LAUNCH: "oidc"
-      OAUTH_OIDC_CLIENT_ID: "wg-easy"
+      OAUTH_AUTO_LAUNCH: oidc
+      OAUTH_OIDC_CLIENT_ID: wg-easy
       OAUTH_OIDC_CLIENT_SECRET: $WG_OAUTH_OIDC_CLIENT_SECRET
-      OAUTH_OIDC_SERVER: "https://oauth.outsideworx.net"
-      OAUTH_PROVIDERS: "oidc"
+      OAUTH_OIDC_SERVER: https://oauth.outsideworx.net
+      OAUTH_PROVIDERS: oidc
     extra_hosts:
       - "oauth.outsideworx.net:host-gateway"
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "node", "-e", "require('net').connect(51821,'127.0.0.1').on('connect',()=>process.exit()).on('error',()=>process.exit(1))"]
-    image: ghcr.io/wg-easy/wg-easy:15
+    image: ghcr.io/wg-easy/wg-easy:15.5.0
     networks:
       edge:
     ports:

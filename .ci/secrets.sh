@@ -1,6 +1,3 @@
-# Every secret is created once under its final name and never touched again.
-# Secrets derived from inputs carry a hash of those inputs in the name, so changed
-# inputs mean a new name, which is created on the next --secrets run.
 secret_names() {
     echo "authelia-${HASH_AUTHELIA}"
     echo "authelia-users-${HASH_AUTHELIA_USERS}"
@@ -31,7 +28,6 @@ check_secrets() {
     done
 }
 
-# ensure_secret <name> <command...>: the command prints the secret value to stdout
 ensure_secret() {
     local name="$1" value
     shift

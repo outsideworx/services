@@ -9,7 +9,7 @@ services:
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/api/health"]
-    image: authelia/authelia:4.37
+    image: authelia/authelia:4.37.5
     labels:
       - traefik.enable=true
       - traefik.http.routers.authelia.entrypoints=websecure
@@ -50,7 +50,7 @@ services:
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "immich-healthcheck"]
-    image: ghcr.io/immich-app/immich-server:v4
+    image: ghcr.io/immich-app/immich-server:v4.0.1
     labels:
       - traefik.enable=true
       - traefik.http.routers.immich.entrypoints=websecure
@@ -73,7 +73,7 @@ services:
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "valkey-cli", "ping"]
-    image: valkey/valkey:9
+    image: valkey/valkey:9.2.2
   loki:
     container_name: loki
     image: grafana/loki:3.6.4
@@ -214,7 +214,7 @@ services:
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "node", "-e", "require('net').connect(51821,'127.0.0.1').on('connect',()=>process.exit()).on('error',()=>process.exit(1))"]
-    image: ghcr.io/wg-easy/wg-easy:15
+    image: ghcr.io/wg-easy/wg-easy:15.5.0
     labels:
       - traefik.enable=true
       - traefik.http.routers.wg-easy.entrypoints=websecure
