@@ -156,6 +156,7 @@ services:
     volumes:
       - immich-postgres:/var/lib/postgresql/data
   immich-valkey:
+    command: ["valkey-server", "--save", ""]
     deploy:
       <<: *placement
     healthcheck:
