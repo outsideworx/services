@@ -15,7 +15,7 @@ scrape_configs:
       - targets: [ "mcp-grafana:81" ]
   - job_name: node-exporter
     static_configs:
-      - targets: [ "node-exporter" ]
+      - targets: [ "node-exporter:81" ]
   - job_name: ntfy
     static_configs:
       - targets: [ "ntfy:81" ]

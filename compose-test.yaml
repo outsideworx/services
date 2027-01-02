@@ -106,14 +106,14 @@ services:
   node-exporter:
     command:
       - --path.rootfs=/host
-      - --web.listen-address=:80
+      - --web.listen-address=:81
     container_name: node-exporter
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/metrics"]
     image: quay.io/prometheus/node-exporter:v1.13.1
     volumes:
-      - /:/host:ro,rslave
+      - /:/host:ro
   ntfy:
     command: serve
     container_name: ntfy
